@@ -170,7 +170,7 @@
   const rA = document.getElementById("rA"), rB = document.getElementById("rB");
   const cA = document.getElementById("cA"), cB = document.getElementById("cB");
 
-  const cur = { qStatus: "ready", evStatus: "ready", choices: [] };
+  const cur = { qStatus: "ready", evStatus: "ready", choices: [], resultDisplay: "show" };
   const hud = document.getElementById("hud");
   const DEBUG = new URLSearchParams(location.search).get("debug") === "1";
   const CTRL  = new URLSearchParams(location.search).get("ctrl") === "1";
@@ -178,14 +178,15 @@
   if (CTRL)  document.body.classList.add("ctrl");
   function paint() {
     const s = cur.qStatus;
+    const rd = cur.resultDisplay || "show";
     let screen = "ready";
     if (cur.evStatus === "ready" || !cur.evStatus) screen = "ready";
-    else if (s === "pause") screen = "wait";
-    else if (s === "wait") screen = "active";
-    else if (s === "active") screen = "counting";
-    else if (s === "deadline") screen = "result";
+    else if (s === "pause") screen = "wait";                                // QR画面
+    else if (s === "wait") screen = "active";                               // Q1カード(受付前)
+    else if (s === "active") screen = (rd === "hide") ? "counting" : "active";  // 受付中: 隠すON→集計中/OFF→Q1カード
+    else if (s === "deadline") screen = (rd === "hide") ? "counting" : "result"; // 締切: 隠すON→集計中/OFF→結果
     stage.dataset.screen = screen;
-    if (hud) hud.textContent = `v29  ev=${cur.evStatus}  q=${cur.qStatus}  →  ${screen}`;
+    if (hud) hud.textContent = `v30  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
     if (cur.choices && cur.choices.length >= 2) {
       const c1 = (cur.choices[0].value || "").replace(/\n/g, "<br>");
       const c2 = (cur.choices[1].value || "").replace(/\n/g, "<br>");
@@ -267,7 +268,9 @@
       const db = firebase.firestore();
       db.doc(`enquetes/${EID}/currents/options`).onSnapshot(d => {
         if (!d.exists) return;
-        cur.evStatus = d.data().status;
+        const data = d.data();
+        cur.evStatus = data.status;
+        cur.resultDisplay = data.resultDisplay || "show";
         paint();
       });
       let unsubVote = null;
