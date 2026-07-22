@@ -187,18 +187,17 @@
     else if (s === "deadline") screen = "result"; // 締切 → 結果
     // opt=ready+q=ready の初期状態は title
     stage.dataset.screen = screen;
-    if (hud) hud.textContent = `v32  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
+    if (hud) hud.textContent = `v33  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
     if (cur.choices && cur.choices.length >= 2) {
-      const c1 = (cur.choices[0].value || "").replace(/\n/g, "<br>");
-      const c2 = (cur.choices[1].value || "").replace(/\n/g, "<br>");
-      cA.innerHTML = c1; cB.innerHTML = c2;
-      // 円グラフのラベルは両方とも中央で改行(参考モックに揃える)
+      // Q1カード も 円グラフラベルも 両方とも中央で改行(参考モックに揃える)
       const mid = (t) => {
         const s = (t || "").replace(/[\n<].*/g, "");
         if (!s) return "";
         const half = Math.ceil(s.length / 2);
         return s.slice(0, half) + "<br>" + s.slice(half);
       };
+      cA.innerHTML = mid(cur.choices[0].value);
+      cB.innerHTML = mid(cur.choices[1].value);
       rA.innerHTML = mid(cur.choices[0].value);
       rB.innerHTML = mid(cur.choices[1].value);
     }
