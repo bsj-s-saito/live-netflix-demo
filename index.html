@@ -185,7 +185,7 @@
       a = find(cur.choices[0].cid); b = find(cur.choices[1].cid);
     }
     const total = a + b;
-    const pctB = total > 0 ? (b/total*100) : 50; // B goes first (clockwise from 12 o'clock)
+    const pctB = total > 0 ? (b/total*100) : 0; // 0票時はA(白)100%表示
     document.getElementById("pie").style.setProperty("--b", pctB + "%");
     // Position labels at each slice centroid (r * 0.55 from center)
     // B slice: 0 to pctB (angle from 12 o'clock clockwise), center at pctB/2
@@ -225,6 +225,8 @@
         cur.evStatus = d.data().status;
         paint();
       });
+      let unsubVote = null;
+      let curQid = null;
       db.doc(`enquetes/${EID}/currents/question`).onSnapshot(d => {
         if (!d.exists) return;
         const data = d.data();
@@ -232,8 +234,10 @@
         cur.choices = data.choice || [];
         cur.qid = data.qid;
         paint();
-        if (cur.qid) {
-          db.collection(`enquetes/${EID}/results/${cur.qid}/vote`).onSnapshot(qs => {
+        if (cur.qid && cur.qid !== curQid) {
+          if (unsubVote) unsubVote();
+          curQid = cur.qid;
+          unsubVote = db.collection(`enquetes/${EID}/results/${cur.qid}/vote`).onSnapshot(qs => {
             const buckets = {};
             qs.forEach(v => { const cid = v.data().cid; buckets[cid] = (buckets[cid]||0)+1; });
             paintResult(Object.entries(buckets).map(([cid,count]) => ({cid,count})));
