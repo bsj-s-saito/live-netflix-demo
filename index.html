@@ -173,7 +173,15 @@
       const c1 = (cur.choices[0].value || "").replace(/\n/g, "<br>");
       const c2 = (cur.choices[1].value || "").replace(/\n/g, "<br>");
       cA.innerHTML = c1; cB.innerHTML = c2;
-      rA.innerHTML = c1; rB.innerHTML = c2;
+      // 円グラフのラベルは両方とも中央で改行(参考モックに揃える)
+      const mid = (t) => {
+        const s = (t || "").replace(/[\n<].*/g, "");
+        if (!s) return "";
+        const half = Math.ceil(s.length / 2);
+        return s.slice(0, half) + "<br>" + s.slice(half);
+      };
+      rA.innerHTML = mid(cur.choices[0].value);
+      rB.innerHTML = mid(cur.choices[1].value);
     }
   }
   const labelA = document.getElementById("labelA");
