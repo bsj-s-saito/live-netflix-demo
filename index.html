@@ -181,12 +181,12 @@
     const rd = cur.resultDisplay || "show";
     let screen = "ready";
     if (cur.evStatus === "ready" || !cur.evStatus) screen = "ready";
-    else if (s === "pause") screen = "wait";                                // QR画面
-    else if (s === "wait") screen = "active";                               // Q1カード(受付前)
-    else if (s === "active") screen = (rd === "hide") ? "counting" : "active";  // 受付中: 隠すON→集計中/OFF→Q1カード
-    else if (s === "deadline") screen = (rd === "hide") ? "counting" : "result"; // 締切: 隠すON→集計中/OFF→結果
+    else if (s === "pause") screen = "wait";      // 待機 → QR画面
+    else if (s === "wait") screen = "active";     // 受付前 → Q1カード
+    else if (s === "active") screen = "counting"; // 受付中 → 集計中..
+    else if (s === "deadline") screen = "result"; // 締切 → 結果
     stage.dataset.screen = screen;
-    if (hud) hud.textContent = `v30  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
+    if (hud) hud.textContent = `v31  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
     if (cur.choices && cur.choices.length >= 2) {
       const c1 = (cur.choices[0].value || "").replace(/\n/g, "<br>");
       const c2 = (cur.choices[1].value || "").replace(/\n/g, "<br>");
