@@ -179,14 +179,15 @@
   function paint() {
     const s = cur.qStatus;
     const rd = cur.resultDisplay || "show";
+    // q.status だけで判定 (opt.status は無視 = イベント開始を押さなくても動く)
     let screen = "ready";
-    if (cur.evStatus === "ready" || !cur.evStatus) screen = "ready";
-    else if (s === "pause") screen = "wait";      // 待機 → QR画面
+    if (s === "pause") screen = "wait";           // 待機 → QR画面
     else if (s === "wait") screen = "active";     // 受付前 → Q1カード
     else if (s === "active") screen = "counting"; // 受付中 → 集計中..
     else if (s === "deadline") screen = "result"; // 締切 → 結果
+    // opt=ready+q=ready の初期状態は title
     stage.dataset.screen = screen;
-    if (hud) hud.textContent = `v31  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
+    if (hud) hud.textContent = `v32  ev=${cur.evStatus}  q=${cur.qStatus}  rd=${rd}  →  ${screen}`;
     if (cur.choices && cur.choices.length >= 2) {
       const c1 = (cur.choices[0].value || "").replace(/\n/g, "<br>");
       const c2 = (cur.choices[1].value || "").replace(/\n/g, "<br>");
